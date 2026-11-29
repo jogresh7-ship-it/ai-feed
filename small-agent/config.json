@@ -1,0 +1,7 @@
+{
+  "model": "claude-haiku-5-5",
+  "max_tokens": 2048,
+  "max_knowledge_chars": 60000,
+  "memory_items_in_prompt": 50,
+  "history_turns_sent": 20
+}

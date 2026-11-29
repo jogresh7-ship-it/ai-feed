@@ -1,0 +1,10 @@
+# Your secrets and personal data stay local
+.env
+*.key
+
+# Per-agent memory and chat logs
+agents/*/memory.jsonl
+agents/*/history/
+
+# Python cache
+__pycache__/
