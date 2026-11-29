@@ -166,23 +166,13 @@ FEED_DIR = ROOT.parent / "feed-ai"
 
 
 def feed_reply(messages, cfg):
-    """Reply with Feed AI, the transformer trained from scratch in this repo. No outside model."""
+    """Answer from the lessons Feed AI was taught (feed-ai/data). No outside model, no made-up text."""
     sys.path.insert(0, str(FEED_DIR))
-    import feed_lm  # noqa: E402  (imported here so the Ollama path does not need NumPy)
+    import retrieval  # noqa: E402
 
-    model_file = FEED_DIR / cfg.get("feed_model", "model.npz")
-    if not model_file.exists():
-        sys.exit(f"No trained model at {model_file}. Train one with: python3 feed_lm.py train data/*.txt")
-    model = feed_lm.FeedLM.load(str(model_file))
-
-    transcript = "".join(
-        ("User: " if m["role"] == "user" else "Assistant: ") + m["content"] + "\n"
-        for m in messages[-6:]
-    )
-    prompt = transcript + "Assistant: "
-    text = feed_lm.sample_text(model, prompt, cfg["feed_reply_chars"], cfg["feed_temperature"], 8)[len(prompt):]
-    reply = text.split("\n")[0].strip()
-    return reply or "(no reply)"
+    pairs = retrieval.parse_pairs(retrieval.DEFAULT_FILES)
+    reply, _score = retrieval.respond(pairs, messages[-1]["content"])
+    return reply
 
 
 def run_turn(system, messages, cfg, max_steps=8):

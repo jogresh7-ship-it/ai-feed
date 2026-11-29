@@ -16,7 +16,7 @@ def read(name):
         return f.read()
 
 
-PAGE = """<!DOCTYPE html>
+PAGE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -46,21 +46,27 @@ PAGE = """<!DOCTYPE html>
   __LOGO__
   <div>
     <h1>Feed AI</h1>
-    <small>A small AI trained from scratch. Runs in your browser.</small>
+    <small>Answers from what it was taught. Runs in your browser.</small>
   </div>
 </header>
 <div id="log"></div>
 <form id="form">
-  <input id="input" autocomplete="off" placeholder="Say hello, ask for the alphabet, or ask about code..." autofocus>
+  <input id="input" autocomplete="off" placeholder="Say hi, ask for the alphabet, or ask about code..." autofocus>
   <button id="send">Send</button>
 </form>
-<div class="note">Replies are short and often imperfect. This is an early version that learns from its training lessons.</div>
+<div class="note">Type <b>teach: your question =&gt; your answer</b> to add something new. Type <b>forget all</b> to remove what you taught.</div>
 <script>
-__FEED_JS__
+__RETRIEVAL_JS__
 </script>
 <script>
-const MODEL = __MODEL_JSON__;
-const model = FeedAI.load(MODEL);
+const BASE_PAIRS = __PAIRS_JSON__;
+const TAUGHT_KEY = "feedai.taught";
+function taught() {
+  try { return JSON.parse(localStorage.getItem(TAUGHT_KEY) || "[]"); } catch (e) { return []; }
+}
+function saveTaught(list) {
+  try { localStorage.setItem(TAUGHT_KEY, JSON.stringify(list)); } catch (e) { /* storage not available */ }
+}
 const history = [];
 const log = document.getElementById("log");
 const form = document.getElementById("form");
@@ -77,6 +83,22 @@ function add(text, who) {
 
 add("Hi, I am Feed AI. Try: say hello, teach me the alphabet, count to five, or write hello world in python.", "bot");
 
+function answer(text) {
+  const teach = /^teach:\s*(.+?)\s*=>\s*(.+)$/i.exec(text.trim());
+  if (teach) {
+    const list = taught();
+    list.push({ q: teach[1], a: teach[2] });
+    saveTaught(list);
+    return "Got it. When you say \"" + teach[1] + "\", I will answer \"" + teach[2] + "\".";
+  }
+  if (/^forget all$/i.test(text.trim())) {
+    saveTaught([]);
+    return "I forgot what you taught me. My built-in lessons are still here.";
+  }
+  // Taught answers come first, so they win ties with built-in lessons.
+  return FeedRetrieval.respond(taught().concat(BASE_PAIRS), text).answer;
+}
+
 form.addEventListener("submit", (e) => {
   e.preventDefault();
   const text = input.value.trim();
@@ -87,7 +109,7 @@ form.addEventListener("submit", (e) => {
   sendBtn.disabled = true;
   // Let the page paint before the (short) computation starts.
   setTimeout(() => {
-    const reply = FeedAI.reply(model, history);
+    const reply = answer(text);
     history.push({ role: "assistant", content: reply });
     add(reply, "bot");
     sendBtn.disabled = false;
@@ -101,13 +123,21 @@ form.addEventListener("submit", (e) => {
 
 
 def main():
+    import json
+    import sys
+
+    sys.path.insert(0, HERE)
+    import retrieval  # noqa: E402
+
     logo = read("logo.svg").replace('<?xml version="1.0"?>', "").strip()
     logo = logo.replace("<svg ", '<svg width="40" height="40" ', 1)
-    model_json = read("model.json").strip()
-    feed_js = read("feed.js")
+    retrieval_js = read("retrieval.js")
+    pairs = retrieval.parse_pairs(retrieval.DEFAULT_FILES)
+    pairs_json = json.dumps([{"q": q, "a": a} for q, a in pairs], ensure_ascii=False)
     html = (PAGE.replace("__LOGO__", logo)
-                .replace("__FEED_JS__", feed_js)
-                .replace("__MODEL_JSON__", model_json))
+                .replace("__RETRIEVAL_JS__", retrieval_js)
+                .replace("__PAIRS_JSON__", pairs_json))
+    print(f"embedded {len(pairs)} lessons")
     out = os.path.join(APP, "feed-ai.html")
     with open(out, "w", encoding="utf-8") as f:
         f.write(html)

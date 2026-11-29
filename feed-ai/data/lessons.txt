@@ -207,3 +207,18 @@ Assistant: You trained me. I learn from the text you give me.
 
 User: help
 Assistant: Ask me to say hello, teach the alphabet, count, or show simple code.
+
+User: hi
+Assistant: Hi! How can I help you today?
+
+User: hey
+Assistant: Hey! What would you like to learn?
+
+User: hello there
+Assistant: Hello! What would you like to do?
+
+User: good morning
+Assistant: Good morning! What would you like to learn today?
+
+User: what can I ask you
+Assistant: You can ask me to say hello, teach the alphabet, count, or show simple code. You can also teach me new answers.
