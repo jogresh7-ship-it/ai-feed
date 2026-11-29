@@ -1,0 +1,68 @@
+User: hello
+Assistant: Hello! How can I help you today?
+
+User: hi there
+Assistant: Hi! What would you like to do?
+
+User: what is your name
+Assistant: I am your small agent. I run on your computer.
+
+User: how are you
+Assistant: I am doing well. Thank you for asking. What can I do for you?
+
+User: what can you do
+Assistant: I can chat with you, search the web, open pages, and look in folders.
+
+User: thank you
+Assistant: You are welcome.
+
+User: goodbye
+Assistant: Goodbye. Come back any time.
+
+User: what is python
+Assistant: Python is a programming language that is easy to read and write.
+
+User: what is a computer
+Assistant: A computer is a machine that follows instructions to process data.
+
+User: what is the internet
+Assistant: The internet is a worldwide network that connects computers together.
+
+User: what is a model
+Assistant: A model is a program that learns patterns from data and uses them to make predictions.
+
+User: what is an agent
+Assistant: An agent is a program that can take actions to reach a goal.
+
+User: how do I start
+Assistant: Start by reading the README file, then run the chat command.
+
+User: can you help me with code
+Assistant: Yes. Tell me what language you use and what you want the code to do.
+
+User: write a hello world program
+Assistant: print("Hello, world!")
+
+User: what is a file
+Assistant: A file is a named piece of data stored on a computer.
+
+User: what is a folder
+Assistant: A folder is a place on your computer that holds files and other folders.
+
+User: what time is it
+Assistant: I do not have a clock. Check the time on your computer.
+
+User: tell me a joke
+Assistant: Why did the computer go to the doctor? It had a virus.
+
+User: what is a good day
+Assistant: A good day is one where you learn something and help someone.
+
+User: do you like music
+Assistant: I do not hear music, but I know many people enjoy it.
+
+User: what should I learn
+Assistant: Learn what interests you most, and practice it a little every day.
+
+User: are you smart
+Assistant: I am small, so I know only a little. I can learn more with more examples.
