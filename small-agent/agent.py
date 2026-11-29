@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""A small, customizable AI agent built on the Anthropic Messages API.
+"""A small, customizable AI agent that runs on your own computer.
+
+It talks to a local model served by Ollama (https://ollama.com). No account or API key.
+Setup is one time: install Ollama, then run `ollama pull <model>` (see config.json).
 
 You customize it with:
   - a system prompt        agents/<name>/system.md
@@ -7,8 +10,7 @@ You customize it with:
   - long-term memory       agents/<name>/memory.jsonl (added with /remember or `remember`)
   - settings               config.json
 
-Uses only the Python standard library. Set your key first:
-  export ANTHROPIC_API_KEY=sk-ant-...
+Uses only the Python standard library.
 """
 
 import argparse
@@ -26,13 +28,13 @@ import agent_tools
 ROOT = Path(__file__).resolve().parent
 AGENTS_DIR = ROOT / "agents"
 CONFIG_PATH = ROOT / "config.json"
-API_URL = "https://api.anthropic.com/v1/messages"
-API_VERSION = "2023-06-01"
 KNOWLEDGE_EXTENSIONS = {".md", ".txt", ".csv", ".json", ".py"}
 
 DEFAULT_CONFIG = {
-    "model": "claude-haiku-5-5",
-    "max_tokens": 2048,
+    "model": "qwen2.5:3b",
+    "ollama_url": "http://localhost:11434",
+    "tools_enabled": True,
+    "max_tokens": 1024,
     "max_knowledge_chars": 60000,
     "memory_items_in_prompt": 50,
     "history_turns_sent": 20,
@@ -118,57 +120,64 @@ def trim_history(history, cfg):
     return recent
 
 
-def call_api(system, messages, cfg):
-    key = os.environ.get("ANTHROPIC_API_KEY")
-    if not key:
-        sys.exit("ANTHROPIC_API_KEY is not set. Run: export ANTHROPIC_API_KEY=sk-ant-...")
+def local_tool_specs():
+    """Convert the tool list into the format Ollama expects."""
+    return [
+        {
+            "type": "function",
+            "function": {"name": t["name"], "description": t["description"], "parameters": t["input_schema"]},
+        }
+        for t in agent_tools.TOOLS
+    ]
 
-    body = json.dumps({
+
+def call_local(system, messages, cfg):
+    """Ask the local model (served by Ollama on this computer). No account or API key needed."""
+    body = {
         "model": cfg["model"],
-        "max_tokens": cfg["max_tokens"],
-        "system": system,
-        "messages": messages,
-        "tools": agent_tools.TOOLS if cfg.get("tools_enabled", True) else [],
-    }).encode("utf-8")
+        "messages": [{"role": "system", "content": system}] + messages,
+        "stream": False,
+        "options": {"num_predict": cfg["max_tokens"]},
+    }
+    if cfg.get("tools_enabled", True):
+        body["tools"] = local_tool_specs()
     req = urllib.request.Request(
-        API_URL,
-        data=body,
+        cfg["ollama_url"].rstrip("/") + "/api/chat",
+        data=json.dumps(body).encode("utf-8"),
         method="POST",
-        headers={
-            "content-type": "application/json",
-            "x-api-key": key,
-            "anthropic-version": API_VERSION,
-        },
+        headers={"content-type": "application/json"},
     )
     try:
-        with urllib.request.urlopen(req, timeout=120) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
+        with urllib.request.urlopen(req, timeout=600) as resp:
+            return json.loads(resp.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
-        sys.exit(f"API error {e.code}: {e.read().decode('utf-8', errors='replace')}")
-    except urllib.error.URLError as e:
-        sys.exit(f"Network error: {e.reason}")
-    return data
+        sys.exit(f"Ollama error {e.code}: {e.read().decode('utf-8', errors='replace')}\n"
+                 f"Check the model name in config.json, and run: ollama pull {cfg['model']}")
+    except urllib.error.URLError:
+        sys.exit("Could not reach Ollama. Install it from https://ollama.com, start it, "
+                 f"then run: ollama pull {cfg['model']}")
 
 
 def run_turn(system, messages, cfg, max_steps=8):
-    """Call Claude, run any tools it asks for, and repeat until it gives a final answer.
+    """Ask the model, run any tools it requests, and repeat until it gives a final answer.
 
     `messages` is extended in place with the tool calls and results. Returns the final text.
     """
     for _ in range(max_steps):
-        data = call_api(system, messages, cfg)
-        content = data.get("content", [])
-        if data.get("stop_reason") != "tool_use":
-            return "".join(b.get("text", "") for b in content if b.get("type") == "text")
+        msg = call_local(system, messages, cfg)["message"]
+        calls = msg.get("tool_calls") or []
+        if not calls:
+            return msg.get("content", "")
 
-        messages.append({"role": "assistant", "content": content})
-        results = []
-        for block in content:
-            if block.get("type") == "tool_use":
-                print(f"  [tool] {block['name']} {json.dumps(block.get('input', {}), ensure_ascii=False)}")
-                output = agent_tools.run_tool(block["name"], block.get("input", {}))
-                results.append({"type": "tool_result", "tool_use_id": block["id"], "content": output})
-        messages.append({"role": "user", "content": results})
+        messages.append({"role": "assistant", "content": msg.get("content", ""), "tool_calls": calls})
+        for call in calls:
+            name = call["function"]["name"]
+            args = call["function"].get("arguments") or {}
+            if isinstance(args, str):
+                args = json.loads(args)
+            print(f"  [tool] {name} {json.dumps(args, ensure_ascii=False)}")
+            messages.append({"role": "tool", "tool_name": name,
+                             "content": agent_tools.run_tool(name, args)})
     return "(Stopped after too many tool steps. Ask again with a narrower question.)"
 
 

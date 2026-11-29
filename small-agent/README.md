@@ -1,66 +1,70 @@
 # small-agent
 
-A small, customizable AI agent you can run from your own computer. It talks to Claude through the Anthropic API and lets you shape it with:
+A small, customizable AI agent that runs on your own computer. It uses a local language model through [Ollama](https://ollama.com), so there is **no account, no API key, and no data sent to a company's servers** after the one-time model download.
 
-- **System prompts**: each agent has a `system.md` file with its instructions.
-- **Reference knowledge**: drop `.md`, `.txt`, `.csv`, `.json`, or `.py` files into an agent's `knowledge/` folder and they are included in its context.
-- **Memory**: facts you save with `/remember` persist between sessions.
-- **Multiple agents**: each agent is its own folder, so you can have a tutor, a coder, a writing helper, and so on.
+It can:
 
-It uses only the Python standard library, so there is nothing to install beyond Python 3.9 or newer.
+- search the web and read web pages
+- open pages in your browser
+- list folders and read text files on your computer
+- remember things you tell it, and use the knowledge files you give it
 
-> Note on "training": this agent does not change the model's weights. It learns through the system prompt, the knowledge files, and memory, which is how most practical "custom" assistants work. Real fine-tuning is a separate process that needs model-provider access.
+You customize it with a system prompt, knowledge files, and memory.
 
-## Setup
+## Setup (once)
 
-1. Get an API key at the Anthropic Console and set it in your terminal:
+1. Install Ollama from https://ollama.com and start it.
+2. Download a model. The default in `config.json` is a small one that runs on most laptops:
 
    ```bash
-   export ANTHROPIC_API_KEY=sk-ant-...
+   ollama pull qwen2.5:3b
    ```
 
-   On Windows PowerShell use `$env:ANTHROPIC_API_KEY="sk-ant-..."`.
+   If your computer is slow, the agent still works with a smaller model. If it has more memory, try `qwen2.5:7b` and change `"model"` in `config.json` to match.
 
-2. Download the project from GitHub (the green **Code** button, then **Download ZIP**), or clone it:
+3. Download this project (or clone it) and go to the folder:
 
    ```bash
-   git clone https://github.com/YOUR-USERNAME/small-agent.git
    cd small-agent
    ```
 
 ## Use
 
 ```bash
-python3 agent.py chat                 # talk to the default agent
-python3 agent.py ask "Summarize X"    # one-off question
+python3 agent.py chat                 # chat with the default agent
+python3 agent.py ask "What is new in the Python 3.13 release?"
 python3 agent.py list                 # list agents
 python3 agent.py new-agent tutor      # create an agent
-python3 agent.py --agent tutor chat   # chat with a specific agent
-python3 agent.py --agent tutor teach notes.md   # add a knowledge file
+python3 agent.py --agent tutor chat
+python3 agent.py --agent tutor teach notes.md          # add a knowledge file
 python3 agent.py --agent tutor remember "Student is preparing for the SAT"
-python3 agent.py --agent tutor show-prompt      # see exactly what the model receives
+python3 agent.py --agent tutor show-prompt             # see exactly what the model receives
 ```
 
-Inside `chat`: `/remember <text>` saves a memory, `/reset` clears the current conversation, and `/exit` quits. Each conversation is saved to `agents/<name>/history/`.
+Inside `chat`: `/remember <text>` saves a memory, `/reset` clears the conversation, and `/exit` quits. When the model uses a tool, you see a line like `[tool] search_web {...}`.
+
+## What it can do, and what it can't
+
+- **Search and read the web:** `search_web` and `fetch_url`. Results depend on the search page's layout, which can change.
+- **Open tabs:** `open_tab` opens a page in your browser.
+- **Check folders and files:** `list_folder` and `read_file`. The agent can only read what you can read.
+- **Not included yet:** making images, videos, games, or 3D models. These need separate local tools. Tell me which ones you want and I can add them.
+
+Quality depends on the model. Small models make more mistakes and sometimes skip tools. Larger models do better if your computer can run them.
 
 ## Customize
 
-- **Model and limits**: edit `config.json`. The default is `claude-haiku-5-5`. Change it to a larger model for harder tasks.
-- **Personality and rules**: edit `agents/<name>/system.md`.
-- **Knowledge**: add files to `agents/<name>/knowledge/`. Keep the total under `max_knowledge_chars`.
+- **Model and settings:** `config.json`. `tools_enabled` turns tools on or off.
+- **Personality and rules:** `agents/<name>/system.md`.
+- **Knowledge:** add files to `agents/<name>/knowledge/`.
+- **Tools:** add a function to `agent_tools.py`, then add it to `TOOLS` and `RUNNERS`.
 
 ## Project layout
 
 ```
-agent.py                 the agent (single file)
-config.json              model and limits
+agent.py                 the agent loop and commands
+agent_tools.py           the tools the model can call
+config.json              model and settings
 agents/default/system.md the default system prompt
-agents/default/knowledge/ reference files
 agents/<name>/memory.jsonl, history/   created at runtime, not committed
 ```
-
-## Ideas for next steps
-
-- Add tools (for example, reading files or fetching web pages) by extending `call_claude` with tool-use blocks.
-- Add a `knowledge/` search step so only relevant files are sent.
-- Keep one agent per project folder and commit its `system.md` and `knowledge/` to Git.
