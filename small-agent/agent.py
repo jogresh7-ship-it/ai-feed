@@ -21,6 +21,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
+import agent_tools
+
 ROOT = Path(__file__).resolve().parent
 AGENTS_DIR = ROOT / "agents"
 CONFIG_PATH = ROOT / "config.json"
@@ -116,7 +118,7 @@ def trim_history(history, cfg):
     return recent
 
 
-def call_claude(system, messages, cfg):
+def call_api(system, messages, cfg):
     key = os.environ.get("ANTHROPIC_API_KEY")
     if not key:
         sys.exit("ANTHROPIC_API_KEY is not set. Run: export ANTHROPIC_API_KEY=sk-ant-...")
@@ -126,6 +128,7 @@ def call_claude(system, messages, cfg):
         "max_tokens": cfg["max_tokens"],
         "system": system,
         "messages": messages,
+        "tools": agent_tools.TOOLS if cfg.get("tools_enabled", True) else [],
     }).encode("utf-8")
     req = urllib.request.Request(
         API_URL,
@@ -144,8 +147,29 @@ def call_claude(system, messages, cfg):
         sys.exit(f"API error {e.code}: {e.read().decode('utf-8', errors='replace')}")
     except urllib.error.URLError as e:
         sys.exit(f"Network error: {e.reason}")
+    return data
 
-    return "".join(b.get("text", "") for b in data.get("content", []) if b.get("type") == "text")
+
+def run_turn(system, messages, cfg, max_steps=8):
+    """Call Claude, run any tools it asks for, and repeat until it gives a final answer.
+
+    `messages` is extended in place with the tool calls and results. Returns the final text.
+    """
+    for _ in range(max_steps):
+        data = call_api(system, messages, cfg)
+        content = data.get("content", [])
+        if data.get("stop_reason") != "tool_use":
+            return "".join(b.get("text", "") for b in content if b.get("type") == "text")
+
+        messages.append({"role": "assistant", "content": content})
+        results = []
+        for block in content:
+            if block.get("type") == "tool_use":
+                print(f"  [tool] {block['name']} {json.dumps(block.get('input', {}), ensure_ascii=False)}")
+                output = agent_tools.run_tool(block["name"], block.get("input", {}))
+                results.append({"type": "tool_result", "tool_use_id": block["id"], "content": output})
+        messages.append({"role": "user", "content": results})
+    return "(Stopped after too many tool steps. Ask again with a narrower question.)"
 
 
 def save_log(adir, history):
@@ -182,8 +206,9 @@ def chat(adir, cfg):
                 print("Saved to memory.\n")
                 continue
 
+            working = trim_history(history, cfg) + [{"role": "user", "content": user}]
+            reply = run_turn(build_system_prompt(adir, cfg), working, cfg)
             history.append({"role": "user", "content": user})
-            reply = call_claude(build_system_prompt(adir, cfg), trim_history(history, cfg), cfg)
             history.append({"role": "assistant", "content": reply})
             print(f"agent> {reply}\n")
     finally:
@@ -191,7 +216,7 @@ def chat(adir, cfg):
 
 
 def ask(adir, cfg, text):
-    reply = call_claude(build_system_prompt(adir, cfg), [{"role": "user", "content": text}], cfg)
+    reply = run_turn(build_system_prompt(adir, cfg), [{"role": "user", "content": text}], cfg)
     print(reply)
 
 
