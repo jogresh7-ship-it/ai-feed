@@ -31,10 +31,10 @@ CONFIG_PATH = ROOT / "config.json"
 KNOWLEDGE_EXTENSIONS = {".md", ".txt", ".csv", ".json", ".py"}
 
 DEFAULT_CONFIG = {
-    "backend": "tiny",               # "tiny" = our own model in ../tiny-ai, "ollama" = local Ollama
-    "tiny_model": "model.npz",
-    "tiny_reply_chars": 120,
-    "tiny_temperature": 0.6,
+    "backend": "feed",               # "feed" = our own model in ../feed-ai, "ollama" = local Ollama
+    "feed_model": "model.npz",
+    "feed_reply_chars": 120,
+    "feed_temperature": 0.6,
     "model": "qwen2.5:3b",
     "ollama_url": "http://localhost:11434",
     "tools_enabled": True,
@@ -162,25 +162,25 @@ def call_local(system, messages, cfg):
                  f"then run: ollama pull {cfg['model']}")
 
 
-TINY_DIR = ROOT.parent / "tiny-ai"
+FEED_DIR = ROOT.parent / "feed-ai"
 
 
-def tiny_reply(messages, cfg):
-    """Reply with tiny-ai, the language model trained from scratch in this repo. No outside model."""
-    sys.path.insert(0, str(TINY_DIR))
-    import tiny_lm  # noqa: E402  (imported here so the Ollama path does not need NumPy)
+def feed_reply(messages, cfg):
+    """Reply with Feed AI, the transformer trained from scratch in this repo. No outside model."""
+    sys.path.insert(0, str(FEED_DIR))
+    import feed_lm  # noqa: E402  (imported here so the Ollama path does not need NumPy)
 
-    model_file = TINY_DIR / cfg.get("tiny_model", "model.npz")
+    model_file = FEED_DIR / cfg.get("feed_model", "model.npz")
     if not model_file.exists():
-        sys.exit(f"No trained model at {model_file}. Train one with: python3 tiny_lm.py train data/*.txt")
-    model = tiny_lm.TinyLM.load(str(model_file))
+        sys.exit(f"No trained model at {model_file}. Train one with: python3 feed_lm.py train data/*.txt")
+    model = feed_lm.FeedLM.load(str(model_file))
 
     transcript = "".join(
         ("User: " if m["role"] == "user" else "Assistant: ") + m["content"] + "\n"
         for m in messages[-6:]
     )
     prompt = transcript + "Assistant: "
-    text = tiny_lm.sample(model, prompt, cfg["tiny_reply_chars"], cfg["tiny_temperature"], 8)[len(prompt):]
+    text = feed_lm.sample_text(model, prompt, cfg["feed_reply_chars"], cfg["feed_temperature"], 8)[len(prompt):]
     reply = text.split("\n")[0].strip()
     return reply or "(no reply)"
 
@@ -190,8 +190,8 @@ def run_turn(system, messages, cfg, max_steps=8):
 
     `messages` is extended in place with the tool calls and results. Returns the final text.
     """
-    if cfg.get("backend") == "tiny":
-        reply = tiny_reply(messages, cfg)
+    if cfg.get("backend") == "feed":
+        reply = feed_reply(messages, cfg)
         messages.append({"role": "assistant", "content": reply})
         return reply
 
@@ -225,7 +225,7 @@ def save_log(adir, history):
 
 def chat(adir, cfg):
     history = []
-    engine = "tiny-ai (our own model)" if cfg.get("backend") == "tiny" else f"Ollama model {cfg['model']}"
+    engine = "Feed AI (our own model)" if cfg.get("backend") == "feed" else f"Ollama model {cfg['model']}"
     print(f"Chatting with '{adir.name}' using {engine}.")
     print("Commands: /remember <text>   /reset   /exit\n")
     try:
