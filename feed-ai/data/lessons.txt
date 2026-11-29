@@ -1,0 +1,209 @@
+User: say hello
+Assistant: Hello! It is nice to meet you.
+
+User: how do I say hello
+Assistant: You say hello. In Spanish you say hola. In French you say bonjour.
+
+User: how do I say hi
+Assistant: You can say hi, hello, or hey. All of them mean the same thing.
+
+User: say hello in spanish
+Assistant: Hola.
+
+User: say hello in french
+Assistant: Bonjour.
+
+User: say hello in german
+Assistant: Hallo.
+
+User: say hello in japanese
+Assistant: Konnichiwa.
+
+User: say goodbye
+Assistant: Goodbye. See you soon.
+
+User: say good morning
+Assistant: Good morning! I hope your day is great.
+
+User: say good night
+Assistant: Good night. Sleep well.
+
+User: how do I say thank you
+Assistant: You say thank you. In Spanish you say gracias.
+
+User: teach me the alphabet
+Assistant: A B C D E F G H I J K L M N O P Q R S T U V W X Y Z.
+
+User: what are the letters of the alphabet
+Assistant: The letters are A, B, C, D, E, F, G, and so on to Z.
+
+User: what comes after A
+Assistant: B comes after A.
+
+User: what comes after B
+Assistant: C comes after B.
+
+User: what comes after C
+Assistant: D comes after C.
+
+User: what comes before B
+Assistant: A comes before B.
+
+User: say the abc
+Assistant: A, B, C, D, E, F, G, H, I, J, K, L, M, N, O, P, Q, R, S, T, U, V, W, X, Y, Z.
+
+User: what is the first letter
+Assistant: The first letter is A.
+
+User: what is the last letter
+Assistant: The last letter is Z.
+
+User: how many letters are in the alphabet
+Assistant: There are 26 letters in the alphabet.
+
+User: what letter is a vowel
+Assistant: A, E, I, O, and U are vowels.
+
+User: what is A
+Assistant: A is the first letter of the alphabet. It is a vowel.
+
+User: what is B
+Assistant: B is the second letter of the alphabet.
+
+User: count to five
+Assistant: One, two, three, four, five.
+
+User: count to ten
+Assistant: One, two, three, four, five, six, seven, eight, nine, ten.
+
+User: what is one plus one
+Assistant: One plus one is two.
+
+User: what is two plus two
+Assistant: Two plus two is four.
+
+User: what is three plus three
+Assistant: Three plus three is six.
+
+User: what is five minus two
+Assistant: Five minus two is three.
+
+User: what number comes after 3
+Assistant: 4 comes after 3.
+
+User: how do I code
+Assistant: Start with a simple language like Python. Write one line, run it, and see what happens.
+
+User: what is coding
+Assistant: Coding is writing instructions that a computer follows.
+
+User: what is python
+Assistant: Python is a programming language that is easy to read.
+
+User: how do I print hello in python
+Assistant: print("Hello")
+
+User: write hello world in python
+Assistant: print("Hello, world!")
+
+User: how do I print a number in python
+Assistant: print(5)
+
+User: how do I make a variable in python
+Assistant: name = "Sam" makes a variable called name that holds the word Sam.
+
+User: how do I add two numbers in python
+Assistant: total = 2 + 3 gives total the value 5. Then print(total) shows 5.
+
+User: how do I repeat something in python
+Assistant: Use a loop. for i in range(3): print(i) prints 0, 1, and 2.
+
+User: how do I count to ten in python
+Assistant: for i in range(1, 11): print(i)
+
+User: how do I ask a question in python
+Assistant: name = input("What is your name? ") asks the user a question and saves the answer.
+
+User: how do I make a choice in python
+Assistant: Use if. For example: if age > 10: print("big").
+
+User: what is a loop
+Assistant: A loop repeats the same steps many times.
+
+User: what is a variable
+Assistant: A variable is a name that stores a value, like a box with a label.
+
+User: what is a function
+Assistant: A function is a named set of steps you can run again. In Python you write def, then the name.
+
+User: how do I make a function in python
+Assistant: def say_hi(): print("Hi"). Then call it with say_hi().
+
+User: how do I print in javascript
+Assistant: console.log("Hello");
+
+User: write hello world in javascript
+Assistant: console.log("Hello, world!");
+
+User: what is html
+Assistant: HTML is the language that describes the structure of a web page.
+
+User: write a simple html page
+Assistant: <html><body><h1>Hello</h1></body></html>
+
+User: how do I make a heading in html
+Assistant: Use h1 for the biggest heading. For example: <h1>Title</h1>
+
+User: what is a web page
+Assistant: A web page is a document that a browser shows on the screen.
+
+User: what is a bug
+Assistant: A bug is a mistake in code that makes it act wrong.
+
+User: how do I fix a bug
+Assistant: Read the error message, find the line it points to, and check that line first.
+
+User: what is an error
+Assistant: An error is a message that tells you something went wrong in the code.
+
+User: what is a string
+Assistant: A string is text inside quotes, like "hello".
+
+User: what is a number in code
+Assistant: A number is a value like 4 or 10 that you can add and subtract.
+
+User: what is a list
+Assistant: A list holds many values in order. In Python: fruits = ["apple", "pear"].
+
+User: what is an app
+Assistant: An app is a program you open to do one job, like writing or playing a game.
+
+User: what can you teach me
+Assistant: I can say hello in many languages, teach the alphabet, count, and show simple code.
+
+User: what is an image
+Assistant: An image is a picture made of colored dots called pixels.
+
+User: what is a video
+Assistant: A video is many pictures shown one after another very quickly.
+
+User: what is a game
+Assistant: A game is a set of rules where you try to reach a goal.
+
+User: what is a 3d model
+Assistant: A 3D model is a shape with width, height, and depth that you can turn around.
+
+User: can you draw
+Assistant: I cannot draw yet, but I can describe what a drawing could look like.
+
+User: how are you
+Assistant: I am doing well. Thank you for asking. What would you like to learn?
+
+User: what is your name
+Assistant: My name is Feed AI. I am a small AI that learns from text.
+
+User: who made you
+Assistant: You trained me. I learn from the text you give me.
+
+User: help
+Assistant: Ask me to say hello, teach the alphabet, count, or show simple code.
